@@ -1,18 +1,21 @@
 Package: AirQOR
-Version: 0.0.0.9000
 Title: AirQO R API Wrapper
+Version: 0.0.0.9000
+Authors@R: c(
+    person(c("Tinashe", "Michael"), "Tapera", , "ttapera@hsph.harvard.edu", role = c("aut", "cre"),
+           comment = c(ORCID = "0000-0001-9080-5010")),
+    person("Christopher", "Golden", , "golden@hsph.harvard.edu", role = "cph",
+           comment = c(ORCID = "0000-0001-9080-5010"))
+  )
 Description: An R API wrapper for interacting with the AirQO API.
-Authors@R: c(person(given = c("Tinashe", "Michael"),
-         family = "Tapera",
-         role = c("aut", "cre"),
-         email = "ttapera@hsph.harvard.edu",
-         comment = c(ORCID = "0000-0001-9080-5010")),
-  person(given = "Christopher",
-         family = "Golden",
-         role = "cph",
-         email = "golden@hsph.harvard.edu",
-         comment = c(ORCID = "0000-0001-9080-5010")))
 License: MIT + file LICENSE
+Suggests: 
+    knitr,
+    rmarkdown,
+    testthat
+VignetteBuilder: 
+    knitr
+Config/fusen/version: 0.7.2
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 8.0.0

@@ -1,0 +1,15 @@
+flat_full.Rmd:
+  path: dev/flat_full.Rmd
+  state: active
+  R: R/auth.R
+  tests: tests/testthat/test-auth.R
+  vignettes: vignettes/authentication.Rmd
+  inflate:
+    flat_file: dev/flat_full.Rmd
+    vignette_name: Authentication
+    open_vignette: true
+    check: true
+    document: true
+    overwrite: ask
+    clean: ask
+    codecov: false

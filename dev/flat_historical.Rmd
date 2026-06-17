@@ -1,0 +1,55 @@
+---
+title: "flat_historical.Rmd empty"
+output: html_document
+editor_options: 
+  chunk_output_type: console
+---
+
+Welcome to the Historical Measurements API, where you can access 
+past air quality data seamlessly. This notebook defines functions
+for retrieving historical measurements.
+
+```{r development, include=FALSE}
+library(testthat)
+```
+
+```{r development-load}
+# Load already included functions if relevant
+pkgload::load_all(export_all = FALSE)
+```
+
+# historical
+
+```{r development-historical}
+# Prepare the code of your function here
+```
+
+```{r function-historical}
+#' historical Title
+#'
+#' @return 1
+#' @export
+#'
+#' @examples
+historical <- function() {
+  1
+}
+```
+
+```{r examples-historical}
+historical()
+```
+
+```{r tests-historical}
+test_that("historical works", {
+  expect_true(inherits(historical, "function"))
+})
+```
+
+
+```{r development-inflate, eval=FALSE}
+# Run but keep eval=FALSE to avoid infinite loop
+# Execute in the console directly
+fusen::inflate(flat_file = "dev/flat_historical.Rmd", vignette_name = "Historical Measurements")
+```
+

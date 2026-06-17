@@ -1,0 +1,56 @@
+---
+title: "flat_forecasts.Rmd empty"
+output: html_document
+editor_options: 
+  chunk_output_type: console
+---
+
+Explore the future of air quality with the Air Quality 
+Forecasts API. This notebook is your guide to accessing 
+daily and hourly forecasts, providing valuable insights 
+into expected air quality conditions.
+
+```{r development, include=FALSE}
+library(testthat)
+```
+
+```{r development-load}
+# Load already included functions if relevant
+pkgload::load_all(export_all = FALSE)
+```
+
+# forecasts
+
+```{r development-forecasts}
+# Prepare the code of your function here
+```
+
+```{r function-forecasts}
+#' forecasts Title
+#'
+#' @return 1
+#' @export
+#'
+#' @examples
+forecasts <- function() {
+  1
+}
+```
+
+```{r examples-forecasts}
+forecasts()
+```
+
+```{r tests-forecasts}
+test_that("forecasts works", {
+  expect_true(inherits(forecasts, "function"))
+})
+```
+
+
+```{r development-inflate, eval=FALSE}
+# Run but keep eval=FALSE to avoid infinite loop
+# Execute in the console directly
+fusen::inflate(flat_file = "dev/flat_forecasts.Rmd", vignette_name = "Go further")
+```
+
