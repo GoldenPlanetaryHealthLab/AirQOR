@@ -1,0 +1,18 @@
+Package: AirQOR
+Version: 0.0.0.9000
+Title: AirQO R API Wrapper
+Description: An R API wrapper for interacting with the AirQO API.
+Authors@R: c(person(given = c("Tinashe", "Michael"),
+         family = "Tapera",
+         role = c("aut", "cre"),
+         email = "ttapera@hsph.harvard.edu",
+         comment = c(ORCID = "0000-0001-9080-5010")),
+  person(given = "Christopher",
+         family = "Golden",
+         role = "cph",
+         email = "golden@hsph.harvard.edu",
+         comment = c(ORCID = "0000-0001-9080-5010")))
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 8.0.0
