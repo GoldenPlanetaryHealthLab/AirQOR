@@ -18,34 +18,257 @@ library(testthat)
 pkgload::load_all(export_all = FALSE)
 ```
 
-# historical
+## Historical Measurements by Site ID
 
-```{r development-historical}
+This endpoint gets the historical measurements for a specific site by
+searching with the site ID. Site ID is a mandatory parameter, with
+times being optional.
+
+```{r development-historical_measurements_by_site_id}
 # Prepare the code of your function here
+library(lubridate)
+library(cli)
 ```
 
-```{r function-historical}
-#' historical Title
+```{r function-historical_measurements_by_site_id}
+#' Get measurements by site ID
 #'
-#' @return 1
+#' @param site_id The ID of the site for which to retrieve measurements
+#' @return A data frame containing the historical measurements for the specified site
 #' @export
-#'
-#' @examples
-historical <- function() {
-  1
+historical_measurements_by_site_id <- function(
+  site_id,
+  from_time = NULL,
+  to_time = NULL,
+  ...) {
+
+  if(missing(site_id)) {
+    cli::cli_alert_danger("site_id is a required parameter. Please provide a valid site ID to retrieve measurements.
+
+https://docs.airqo.net/airqo-rest-api-documentation/api-endpoints/historical-measurements#id-1.-get-measurements-by-site-id
+", wrap = TRUE)
+    stop("site_id is a required parameter.")
+  }
+
+  parsed_times <- parse_time_span(from_time, to_time)
+
+  queries <- list(
+    startTime = as.character(parsed_times$start_time),
+    endTime = as.character(parsed_times$end_time),
+    token = get_api_key()
+  )
+  
+  resp <- dispatch_req(
+    path = c("devices", "measurements", "sites", site_id, "historical"),
+    queries = queries
+  )
+
+  if (is.null(resp$measurements)) {
+    cli::cli_alert_warning("No measurements found for site ID {site_id} in the specified time range.")
+    return(data.frame())
+  }
+  return(resp)
 }
 ```
 
-```{r examples-historical}
-historical()
+```{r examples-historical_measurements_by_site_id}
+historical_measurements_by_site_id("6546aadaecaed900139e69ee", from_time = "2026-5-19", to_time = "2026-5-25")
 ```
 
-```{r tests-historical}
-test_that("historical works", {
-  expect_true(inherits(historical, "function"))
+```{r tests-historical_measurements_by_site_id}
+test_that("historical_measurements_by_site_id works", {
+  #TODO
+  expect_true(inherits(historical_measurements_by_site_id, "function"))
 })
 ```
 
+## Historical Measurements by Device ID
+
+Retrieve historical measurements for a specific device by providing the device ID.
+    
+```{r development-historical_measurements_by_device_id}
+# You can prepare the code of the historical_measurements_by_device_id() function here
+```
+  
+```{r function-historical_measurements_by_device_id}
+#' Title
+#' 
+#' Description
+#' 
+#' @return
+#' 
+#' @export
+historical_measurements_by_device_id <- function(
+  device_id,
+  from_time = NULL,
+  to_time = NULL,
+  ...) {
+
+  if(missing(device_id)) {
+    cli::cli_alert_danger("device_id is a required parameter. Please provide a valid device ID to retrieve measurements.
+
+https://docs.airqo.net/airqo-rest-api-documentation/api-endpoints/historical-measurements#id-2.-get-measurements-by-device-id
+", wrap = TRUE)
+    stop("device_id is a required parameter.")
+  }
+
+  parsed_times <- parse_time_span(from_time, to_time)
+
+  queries <- list(
+    startTime = as.character(parsed_times$start_time),
+    endTime = as.character(parsed_times$end_time),
+    token = get_api_key()
+  )
+  
+  resp <- dispatch_req(
+    path = c("devices", "measurements", "devices", device_id, "historical"),
+    queries = queries
+  )
+
+  if (is.null(resp$measurements)) {
+    cli::cli_alert_warning("No measurements found for device ID {device_id} in the specified time range.")
+    return(resp)
+  }
+  return(resp)
+}
+```
+  
+```{r example-historical_measurements_by_device_id}
+historical_measurements_by_device_id("64ff0fc38922810019523165", from_time = "2026-5-19", to_time = "2026-5-25")
+```
+  
+```{r tests-historical_measurements_by_device_id}
+test_that("historical_measurements_by_device_id works", {
+  #TODO
+  expect_true(inherits(historical_measurements_by_device_id, "function")) 
+})
+```
+  
+## Historical Measurements by Grid ID
+
+Retrieve historical measurements for a specific Grid by providing the Grid ID
+
+```{r development-historical_measurements_by_grid_id}
+# You can prepare the code of the historical_measurements_by_grid_id() function here
+```
+  
+```{r function-historical_measurements_by_grid_id}
+#' Title
+#' 
+#' Description
+#' 
+#' @return
+#' 
+#' @export
+historical_measurements_by_grid_id <- function(
+  grid_id,
+  from_time = NULL,
+  to_time = NULL,
+  ...) {
+
+  if(missing(grid_id)) {
+    cli::cli_alert_danger("grid_id is a required parameter. Please provide a valid grid ID to retrieve measurements.
+
+https://docs.airqo.net/airqo-rest-api-documentation/api-endpoints/historical-measurements#id-3.-get-measurements-by-grid-id
+", wrap = TRUE)
+    stop("grid_id is a required parameter.")
+  }
+
+  parsed_times <- parse_time_span(from_time, to_time)
+
+  queries <- list(
+    startTime = as.character(parsed_times$start_time),
+    endTime = as.character(parsed_times$end_time),
+    token = get_api_key()
+  )
+  
+  resp <- dispatch_req(
+    path = c("devices", "measurements", "grids", grid_id, "historical"),
+    queries = queries
+  )
+
+  if (is.null(resp$measurements)) {
+    cli::cli_alert_warning("No measurements found for grid ID {grid_id} in the specified time range.")
+    return(resp)
+  }
+  return(resp)
+}
+```
+  
+```{r example-historical_measurements_by_grid_id}
+historical_measurements_by_grid_id("6547eaa13dbd1800131bf261", from_time = "2026-5-19", to_time = "2026-5-25")
+```
+  
+```{r tests-historical_measurements_by_grid_id}
+test_that("historical_measurements_by_grid_id works", {
+  #TODO
+  expect_true(inherits(historical_measurements_by_grid_id, "function")) 
+})
+```
+
+## Historical Measurements by Cohort ID
+
+Retrieve historical measurements for a specific Cohort by providing the Cohort ID
+
+https://docs.airqo.net/airqo-rest-api-documentation/api-endpoints/historical-measurements#id-4.-get-measurements-by-cohort-id
+
+```{r development-historical_measurements_by_cohort_id}
+# You can prepare the code of the historical_measurements_by_cohort_id() function here
+```
+  
+```{r function-historical_measurements_by_cohort_id}
+#' Title
+#' 
+#' Description
+#' 
+#' @return
+#' 
+#' @export
+historical_measurements_by_cohort_id <- function(
+  cohort_id,
+  from_time = NULL,
+  to_time = NULL,
+  ...) {
+
+  if(missing(cohort_id)) {
+    cli::cli_alert_danger("cohort_id is a required parameter. Please provide a valid cohort ID to retrieve measurements.
+
+https://docs.airqo.net/airqo-rest-api-documentation/api-endpoints/historical-measurements#id-4.-get-measurements-by-cohort-id
+", wrap = TRUE)
+    stop("cohort_id is a required parameter.")
+  }
+
+  parsed_times <- parse_time_span(from_time, to_time)
+
+  queries <- list(
+    startTime = as.character(parsed_times$start_time),
+    endTime = as.character(parsed_times$end_time),
+    token = get_api_key()
+  )
+  
+  resp <- dispatch_req(
+    path = c("devices", "measurements", "cohorts", cohort_id, "historical"),
+    queries = queries
+  )
+
+  if (is.null(resp$measurements)) {
+    cli::cli_alert_warning("No measurements found for cohort ID {cohort_id} in the specified time range.")
+    return(resp)
+  }
+  return(resp)
+}
+```
+  
+```{r example-historical_measurements_by_cohort_id}
+historical_measurements_by_cohort_id("6547eaa13dbd1800131bf261", from_time = "2026-5-19", to_time = "2026-5-25")
+```
+  
+```{r tests-historical_measurements_by_cohort_id}
+test_that("historical_measurements_by_cohort_id works", {
+  #TODO
+  expect_true(inherits(historical_measurements_by_cohort_id, "function")) 
+})
+```
 
 ```{r development-inflate, eval=FALSE}
 # Run but keep eval=FALSE to avoid infinite loop

@@ -6,5 +6,10 @@
 .vscode
 ^README\.Rmd$
 ^CODE_OF_CONDUCT\.md$
-^AirQOR\.Rproj$
+^AirQoR\.Rproj$
 ^\.Rproj\.user$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^AirQoR\.Rproj$
+sandbox

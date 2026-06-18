@@ -1,22 +1,22 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# AirQOR
+# AirQoR
 
 <!-- badges: start -->
 
 <!-- badges: end -->
 
-The goal of AirQOR is to …
+The goal of AirQoR is to …
 
 ## Installation
 
-You can install the development version of AirQOR from
+You can install the development version of AirQoR from
 [GitHub](https://github.com/) with:
 
 ``` r
 # install.packages("pak")
-pak::pak("GoldenPlanetaryHealthLab/AirQOR")
+pak::pak("GoldenPlanetaryHealthLab/AirQoR")
 ```
 
 ## Example
@@ -24,7 +24,7 @@ pak::pak("GoldenPlanetaryHealthLab/AirQOR")
 This is a basic example which shows you how to solve a common problem:
 
 ``` r
-library(AirQOR)
+library(AirQoR)
 ## basic example code
 ```
 

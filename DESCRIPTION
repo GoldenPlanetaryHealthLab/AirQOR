@@ -1,5 +1,5 @@
-Package: AirQOR
-Title: AirQO R API Wrapper
+Package: AirQoR
+Title: AirQo R API Wrapper
 Version: 0.0.0.9000
 Authors@R: c(
     person(c("Tinashe", "Michael"), "Tapera", , "ttapera@hsph.harvard.edu", role = c("aut", "cre"),
@@ -7,8 +7,13 @@ Authors@R: c(
     person("Christopher", "Golden", , "golden@hsph.harvard.edu", role = "cph",
            comment = c(ORCID = "0000-0001-9080-5010"))
   )
-Description: An R API wrapper for interacting with the AirQO API.
+Description: An R API wrapper for interacting with the AirQo API.
 License: MIT + file LICENSE
+Imports: 
+    cli,
+    httr2,
+    lubridate,
+    magrittr
 Suggests: 
     knitr,
     rmarkdown,

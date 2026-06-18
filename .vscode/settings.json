@@ -10,7 +10,7 @@
     "r.rpath.mac": "/usr/local/bin/R",
     "python.terminal.activateEnvInCurrentTerminal": true,
     "r.libPaths": [
-        "/Users/tit420/projects/AirQOR/rv/library/4.5/arm64",
+        "/Users/tit420/projects/AirQoR/rv/library/4.5/arm64",
         "/Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/library"
     ],
     "chatgpt.commentCodeLensEnabled": false,

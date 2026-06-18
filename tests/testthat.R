@@ -1,4 +1,4 @@
 library(testthat)
-library(AirQOR)
+library(AirQoR)
 
-test_check("AirQOR")
+test_check("AirQoR")

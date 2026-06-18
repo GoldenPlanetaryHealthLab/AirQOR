@@ -1,6 +1,6 @@
 # this config was migrated from renv.lock on 2026-06-17
 [project]
-name = "/Users/tit420/projects/AirQOR"
+name = "/Users/tit420/projects/AirQoR"
 r_version = "4.5"
 
 repositories = [
@@ -54,5 +54,8 @@ dependencies = [
     { name = "whisker", repository = "CRAN" },
     { name = "withr", repository = "CRAN" },
     { name = "xopen", repository = "CRAN" },
+    { name = "sess", path = "/Users/tit420/.vscode/extensions/reditorsupport.r-3.0.0-rc.0/sess"},
     "httpgd",
+    "lubridate",
+    "svglite",
 ]

@@ -14,61 +14,321 @@ library(testthat)
 pkgload::load_all(export_all = FALSE)
 ```
 
-To use the AirQO API, you need to authenticate with your API key. 
-You can get your API key by creating an account on the AirQO 
-platform and navigating to the API section in your account settings.
+Throughout this API documentation, we'll explore and interact with all the endpoints of the AirQo API.
 
-# auth
+## check_auth
+
+To use the AirQo API, you need to authenticate with your API key. 
+You can get your API key by creating an account on the AirQo 
+platform and navigating to the API section in your account settings.
     
-```{r development-auth}
-# You can prepare the code of the auth() function here
+```{r development-check_auth}
+# You can prepare the code of the check_auth() function here
+library(cli)
 ```
   
-```{r function-auth}
-#' Authenticate with the AirQO API
+```{r function-check_auth}
+#' Check authentication with the AirQo API
 #' 
 #' A function that checks for the presence of an API key
 #' in the environment variables for use in API requests.
 #' 
-#' @return TRUE if the API key is found, otherwise an error is raised.
+#' importFrom cli cli_alert_success cli_alert_danger
+#' 
+#' @return TRUE if API key is found, otherwise an error is raised.
 #' 
 #' @export
-auth <- function(env_var = "AIRQO_API_KEY") {
+check_auth <- function(env_var = "AIRQO_API_KEY") {
   api_key <- Sys.getenv(env_var)
   if (api_key == "") {
-    stop("API key not found. Please set the AIRQO_API_KEY environment variable.")
+    cli_alert_danger("API key not found. If you do not 
+have an API key, please create an account on the AirQo platform and navigate to the API section in your account settings to obtain one.
+
+See: https://docs.airqo.net/airqo-rest-api-documentation#authentication
+", wrap = TRUE)
+
+    stop("Authentication failed: API key not found.")
   }
 
-  message("API key found. Authentication successful.")
-  return(TRUE)
+  cli_alert_success("API key found. Authentication successful.")
+  return(invisible(TRUE))
 
 }
 ```
   
-```{r example-auth}
-auth()
+```{r example-check_auth}
+check_auth()
 ```
   
-```{r tests-auth}
-test_that("auth works", {
-  expect_true(auth()) 
+```{r tests-check_auth}
+test_that("check_auth works", {
+  testthat::skip_if(Sys.getenv("AIRQO_API_KEY") == "")
+  expect_true(check_auth())
+})
+```
+
+We'll also implement a getter with a fallback to a testing key.
+We use `httr2`'s `secret_decrypt()` function to decrypt the 
+testing key, which is stored in an encrypted format in the 
+code for security reasons. The decryption key is set as an 
+environment variable `AIRQO_PKG_SECRET` during testing and 
+can be publicly shared without risking exposure of the real key:
+
+```{r development-get_api_key}
+library(httr2)
+```
+
+```{r function-get_api_key}
+#' Get API key for AirQo API requests
+#' 
+#' A function that retrieves the API key from environment variables, 
+#' with a fallback to a testing key if in a testing environment.
+#' 
+#' importFrom httr2 secret_decrypt
+#' 
+#' @return The API key if found, otherwise an error is raised.
+#' 
+#' @export
+get_api_key <- function() {
+
+  is_testing <- function() {
+    identical(Sys.getenv("TESTTHAT"), "true")
+  }
+  testing_key <- function() {
+    secret_decrypt("WwUMQyblP4b0QOOKYIrPv0hg2Z5Ia-8xJb7WSSkUOu4", "AIRQO_PKG_SECRET")
+  }
+
+  key <- Sys.getenv("AIRQO_API_KEY")
+  if (!identical(key, "")) {
+    return(key)
+  }
+
+  if (is_testing()) {
+    Sys.setenv(AIRQO_PKG_SECRET = "X6foDVYNBe5DVTbtT3YELQ")
+    return(testing_key())
+  } else {
+    stop("No API key found, please supply with `api_key` argument or with AIRQO_API_KEY env var")
+  }
+}
+```
+  
+# dispatch_req
+
+Internally, we're going to use a function called `dispatch_req()` to manage
+the routing of all API calls. This allows for the logic of the call
+to be separate from the domain context of what the user may want to 
+retrieve.
+
+For example, building a simple API call looks something like this:
+
+```{r}
+api_version <- "api/v2"
+base_url <- "https://api.airqo.net"
+paste0(base_url, "/", api_version)
+```
+    
+Storing the version number in a variable will allow us to
+easily update the version across all API calls in the future.
+
+A GET request to see all devices might look like this:
+
+```
+GET https://api.airqo.net/api/v2/devices/metadata/devices?token=YOUR_ACCESS_TOKEN
+```
+
+Note above that the token is passed as a query parameter.
+In our implementation, that'll look like this:
+
+```{r}
+library(httr2)
+
+resp <- request(base_url) %>%
+  req_url_path_append(api_version) %>%
+  req_url_path_append("devices", "metadata", "devices") %>%
+  req_url_query(token = Sys.getenv("AIRQO_API_KEY")) %>%
+  req_perform()
+head(resp$body)
+```
+
+So `base_url` and `api_version` are static, global level variables we
+will set in the package. Appending the path segments and query
+parameters will be the main responsiblity of the `dispatch_req()`
+function, which will take in the path segments and query parameters as arguments.
+
+It'll also handle the request performance and response handling,
+but parsing the response to a tidy format will be the responsibility
+of the domain specific functions. Additionally, based on the `httr2`
+docs, we should set a user agent with `req_user_agent("my_package_name (http://my.package.web.site)")`
+to ensure our requests are polite and identifiable.
+
+The `dispatch_req()` function
+works like this:
+
+```{r development-dispatch}
+# You can prepare the code of the dispatch() function here
+```
+  
+```{r function-dispatch}
+#' Dispatch API requests to the AirQo API
+#' 
+#' Having prepared an API request, this function takes the parsed
+#' path segments and query parameters and performs the API request,
+#' handling 401 retries with throttling and retry logic, and returns 
+#' the response object for further processing by domain specific functions.
+#' 
+#' importFrom cli cli_alert_success cli_alert_danger
+#' importFrom httr2 request req_user_agent req_url_path_append req_url_query req_perform resp_status
+#' 
+#' @return The response object from the API request.
+#' 
+#' @export
+dispatch_req <- function(
+  path, 
+  queries,
+  base_url = "https://api.airqo.net",
+  api_version = "api/v2",
+  AIRQO_API_KEY = get_api_key(),
+  throttle_fill_time = 15, # time to wait before retrying
+  throttle_capacity = 5, # number of requests allowed before waiting
+  max_tries = 100 # max retry attempts
+  ){
+
+    if (all(c(missing(path), missing(queries)))) {
+        stop("Either 'path' or 'queries' arguments are required.")
+    }
+
+    my_request <- request(base_url) %>%
+      req_user_agent("AirQoR (https://github.com/GoldenPlanetaryHealthLab/AirQoR)") %>%
+      req_url_path_append(api_version) %>%
+      req_url_path_append(path) %>%
+      req_url_query(!!!queries) %>%
+      req_retry(
+        max_tries = max_tries, 
+        retry_on_failure=TRUE,
+        is_transient = \(resp) resp_status(resp) %in% c(429, 500, 503, 401)
+      ) %>% 
+      req_throttle(fill_time_s = throttle_fill_time, capacity = throttle_capacity)
+
+    resp <- my_request %>% req_perform()
+
+    if (resp_status(resp) >= 200 && resp_status(resp) < 300) {
+      cli_alert_success("API request successful.")
+      return(resp)
+    } else {
+      cli_alert_danger("API request failed with status: {resp_status(resp)}")
+      #TODO parse each type of error response and provide what the user should do
+      stop("API request failed.")
+    }
+}
+```
+  
+```{r example-dispatch}
+dispatch_req(path = c("devices", "metadata", "devices"), queries = list(token = get_api_key()))
+```
+  
+```{r tests-dispatch_req}
+test_that("dispatch_req works", {
+  expect_no_error(dispatch_req(path = c("devices", "metadata", "devices"), queries = list(token = get_api_key())))
 })
 ```
   
+## parse_time_span
 
+As an additional helper, 
+    
+```{r development-parse_time_span}
+# You can prepare the code of the parse_time_span() function here
+```
+  
+```{r function-parse_time_span}
+#' Title
+#' 
+#' Description
+#' 
+#' 
+#' importFrom cli cli_alert_success cli_alert_danger cli_alert_warning
+#' importFrom lubridate as_datetime now
+#' 
+#' @return
+#' 
+#' @export
+parse_time_span <- function(from_time=NULL, to_time = NULL, tz = "UTC") {
+
+    if(missing(to_time) | is.null(to_time)) {
+      cli_alert_warning("`to_time` is not set. Defaulting to `lubridate::now()`.")
+      to_time <- lubridate::as_datetime(lubridate::now(tz = tz))
+    } else {
+      to_time <- lubridate::as_datetime(to_time, tz = tz)
+    }
+
+    if(missing(from_time) | is.null(from_time)) {
+      cli_alert_warning("`from_time` is not set. Defaulting to 24 hours before to_time.")
+      from_time <- lubridate::as_datetime(lubridate::now(tz = tz)) - lubridate::days(1)
+    } else {
+      from_time <- lubridate::as_datetime(from_time, tz = tz)
+    }
+
+    if(is.na(from_time) | is.na(to_time)) {
+      cli_alert_danger("Lubridate was unable to parse your time span. 
+
+Start time: {from_time} parsed as {from_time}
+End time: {to_time} parsed as {to_time}
+
+Please provide time in 'YYYY-MM-DD HH:MM:SS' format.", wrap=TRUE)
+      stop("Invalid time format. Please provide time in 'YYYY-MM-DD HH:MM:SS' format.")
+    }
+
+    if (to_time <= from_time) {
+      cli_alert_danger("end_time {to_time} must be greater than start_time {from_time}.", wrap=TRUE)
+      stop("end_time must be greater than start_time.")
+    }
+
+    if(difftime(to_time, from_time, units = "days") > 30) {
+        cli_alert_warning("Time span longer than 30 days may cause performance issues.")
+        warning("Time span longer than 30 days may cause performance issues.")
+    }
+    span <- difftime(to_time, from_time, units = "days")
+    cli_alert_success("Time span parsed successfully: {span} days.")
+
+    return(list(start_time = from_time, end_time = to_time))
+}
+```
+
+With this function, we can easily run diagnostics on our
+time span API requests and be alerted to weird time spans before
+they're processed.
+```{r example-parse_time_span}
+parse_time_span(from_time="2026-4-12", to_time="2026-5-12")
+```
+  
+```{r tests-parse_time_span}
+test_that("parse_time_span works", {
+  expect_true(inherits(parse_time_span, "function")) 
+})
+
+test_that("parse_time_span can parse without end_time", {
+  
+  result <- parse_time_span(from_time="2026-4-12")
+  expect_true(all(c("from_time", "to_time") %in% names(result)))
+
+})
+
+test_that("parse_time_span throws error on invalid time format", {
+  expect_error(parse_time_span(from_time="invalid-time-format"))
+})
+
+test_that("parse_time_span throws error when end_time is before start_time", {
+  expect_error(parse_time_span(from_time="2026-5-12", to_time="2026-4-12"))
+})
+
+test_that("parse_time_span gives warning when time span is longer than 30 days", {
+  expect_warning(parse_time_span(from_time="2026-1-1", to_time="2026-3-5"))
+})
+```
+  
 ```{r development-inflate, eval=FALSE}
 # Keep eval=FALSE to avoid infinite loop in case you hit the knit button
 # Execute in the console directly
-fusen::inflate(flat_file = "dev/flat_full.Rmd", vignette_name = "Authentication")
+fusen::inflate(flat_file = "dev/flat_full.Rmd", vignette_name = "Authentication & Dispatch", overwrite=T, clean=T, open_vignette=F)
 ```
 
-
-# Inflate your package
-
-You're one inflate from paper to box.
-Build your package from this very Rmd using `fusen::inflate()`
-
-- Verify your `"DESCRIPTION"` file has been updated
-- Verify your function is in `"R/"` directory
-- Verify your test is in `"tests/testthat/"` directory
-- Verify this Rmd appears in `"vignettes/"` directory

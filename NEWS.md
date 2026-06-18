@@ -1,3 +1,3 @@
-# AirQOR (development version)
+# AirQoR (development version)
 
 * Initial commit.

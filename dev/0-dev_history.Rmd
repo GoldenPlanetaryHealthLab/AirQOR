@@ -16,13 +16,14 @@ All commands that you use to use when developing packages...
 fusen::fill_description(
   pkg = here::here(),
   fields = list(
-    Title = "AirQO R API Wrapper",
-    Description = "An R API wrapper for interacting with the AirQO API.",
+    Title = "AirQo R API Wrapper",
+    Description = "An R API wrapper for interacting with the AirQo API.",
     `Authors@R` = c(
       person(family = "Tapera", given = c("Tinashe", "Michael"), email = "ttapera@hsph.harvard.edu", role = c("aut", "cre"), comment = c(ORCID = "0000-0001-9080-5010")),
       person(family = "Golden", given = c("Christopher"), email = "golden@hsph.harvard.edu", role = c("cph"), comment = c(ORCID = "0000-0001-9080-5010"))
     )
-  )
+  ),
+  overwrite = TRUE
 )
 # Define License with use_*_license()
 usethis::use_mit_license("Tinashe Michael Tapera")
